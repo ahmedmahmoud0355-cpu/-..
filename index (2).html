@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المخبز المتكامل - الأرشيف والحسابات</title>
+    <style>
+        :root {
+            --primary: #27ae60;
+            --accent: #e67e22;
+            --secondary: #2c3e50;
+            --bg: #f4f7f6;
+            --line: #91ced4;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 10px;
+            color: #333;
+        }
+
+        /* الهيدر والشعار */
+        .header {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            border-top: 8px solid var(--primary);
+        }
+
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* نظام التبويبات */
+        .tabs-nav {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            background: var(--white);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+            flex: 1;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+
+        /* الكروت والجداول */
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        h3 {
+            margin-top: 0;
+            color: var(--secondary);
+            border-right: 5px solid var(--accent);
+            padding-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #eee;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        th { background: #f8f9fa; color: var(--secondary); }
+
+        input {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 8px;
+            box-sizing: border-box;
+            text-align: center;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        /* الأرشفة */
+        .archive-bar {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+
+        /* الكراسة المسطرة */
+        .lined-paper {
+            background: #fff;
+            background-image: linear-gradient(var(--line) 1px, transparent 1px);
+            background-size: 100% 35px;
+            line-height: 35px;
+            padding: 10px 15px;
+            min-height: 250px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 18px;
+        }
+
+        /* الآلة الحاسبة */
+        .calc-box {
+            max-width: 300px;
+            margin: 0 auto;
+            background: #333;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .calc-screen {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            text-align: right;
+            font-size: 24px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+
+        .calc-btns {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .c-btn {
+            padding: 15px;
+            background: #444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .c-btn:hover { background: #555; }
+        .c-btn.op { background: var(--accent); }
+
+        /* الأزرار العامة */
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-add { background: var(--primary); }
+        .btn-archive { background: var(--secondary); }
+
+        .total-banner {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* الإعدادات */
+        #settingsOverlay {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+
+        .settings-modal {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 85%;
+            max-width: 400px;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+
+<div id="settingsOverlay">
+    <div class="settings-modal">
+        <h3 style="text-align: center;">⚙️ إعدادات الهوية</h3>
+        <label>اسم المخبز:</label>
+        <input type="text" id="setBakeryName" placeholder="مثال: شركة جيهان الشحات">
+        <br><br>
+        <label>شعار المخبز:</label>
+        <input type="file" id="setBakeryLogo" accept="image/*">
+        <button class="btn btn-add" onclick="saveBranding()">حفظ التعديلات</button>
+        <button class="btn" style="background:#95a5a6" onclick="closeSettings()">إغلاق</button>
+    </div>
+</div>
+
+<div class="header">
+    <img id="mainLogo" src="https://via.placeholder.com/80" class="logo-img">
+    <h2 id="mainName">شركة جيهان محمد الشحات</h2>
+    <button onclick="openSettings()" style="background:none; border:1px solid #ccc; border-radius:5px; cursor:pointer; padding:5px 10px;">⚙️ الإعدادات</button>
+</div>
+
+<div class="archive-bar">
+    <div>
+        <strong>السجل:</strong>
+        <select id="archiveSelect" onchange="switchArchive()">
+            <option value="current">الشهر الحالي (جاري)</option>
+        </select>
+    </div>
+    <button onclick="archiveCurrentMonth()" style="background: var(--secondary); color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer;">📦 أرشفة الشهر</button>
+</div>
+
+<div class="tabs-nav">
+    <button class="tab-btn active" onclick="showTab(event, 'tab-payments')">💰 التحصيل</button>
+    <button class="tab-btn" onclick="showTab(event, 'tab-delegates')">🚚 المندوبين</button>
+    <button class="tab-btn" onclick="showTab(event, 'tab-notes')">📝 الكراسة</button>
+    <button class="tab-btn" onclick="showTab(event, 'tab-calc')">🔢 حاسبة</button>
+</div>
+
+<div id="mainContainer">
+    
+    <div id="tab-payments" class="tab-content active">
+        <div class="card">
+            <h3 id="paymentTitle">💰 كشف تحصيل العملاء</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead><tr><th>الاسم</th><th>المبلغ</th><th>التاريخ</th><th>حذف</th></tr></thead>
+                    <tbody id="paymentTable"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-add" id="addPayBtn" onclick="addPaymentRow()">+ إضافة عميل جديد</button>
+            <div class="total-banner">الإجمالي: <span id="totalDisplay">0</span> ج.م</div>
+        </div>
+    </div>
+
+    <div id="tab-delegates" class="tab-content">
+        <div class="card">
+            <h3>🚚 حركة المندوبين</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead><tr><th>المندوب</th><th>الكمية</th><th>ملاحظة</th><th>حذف</th></tr></thead>
+                    <tbody id="delegateTable"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-add" id="addDelBtn" style="background:#9b59b6" onclick="addDelegateRow()">+ إضافة مندوب</button>
+        </div>
+    </div>
+
+    <div id="tab-notes" class="tab-content">
+        <div class="card">
+            <h3>📝 ملاحظات إضافية (الدفتر)</h3>
+            <div id="notebook" class="lined-paper" contenteditable="true" oninput="autoSave()"></div>
+        </div>
+    </div>
+
+    <div id="tab-calc" class="tab-content">
+        <div class="card">
+            <div class="calc-box">
+                <div class="calc-screen" id="calcRes">0</div>
+                <div class="calc-btns">
+                    <button class="c-btn" onclick="cClear()">C</button>
+                    <button class="c-btn" onclick="cInp('/')">/</button>
+                    <button class="c-btn" onclick="cInp('*')">×</button>
+                    <button class="c-btn" onclick="cBack()">⌫</button>
+                    <button class="c-btn" onclick="cInp('7')">7</button>
+                    <button class="c-btn" onclick="cInp('8')">8</button>
+                    <button class="c-btn" onclick="cInp('9')">9</button>
+                    <button class="c-btn op" onclick="cInp('-')">-</button>
+                    <button class="c-btn" onclick="cInp('4')">4</button>
+                    <button class="c-btn" onclick="cInp('5')">5</button>
+                    <button class="c-btn" onclick="cInp('6')">6</button>
+                    <button class="c-btn op" onclick="cInp('+')">+</button>
+                    <button class="c-btn" onclick="cInp('1')">1</button>
+                    <button class="c-btn" onclick="cInp('2')">2</button>
+                    <button class="c-btn" onclick="cInp('3')">3</button>
+                    <button class="c-btn op" style="grid-row: span 2;" onclick="cEqual()">=</button>
+                    <button class="c-btn" style="grid-column: span 2;" onclick="cInp('0')">0</button>
+                    <button class="c-btn" onclick="cInp('.')">.</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // الإعدادات الأولية
+    const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    let currentMonth = months[new Date().getMonth()] + " " + new Date().getFullYear();
+
+    // تشغيل التبويبات
+    function showTab(evt, tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    // فتح وإغلاق الإعدادات
+    function openSettings() { document.getElementById('settingsOverlay').style.display = 'block'; }
+    function closeSettings() { document.getElementById('settingsOverlay').style.display = 'none'; }
+
+    function saveBranding() {
+        const name = document.getElementById('setBakeryName').value;
+        const logo = document.getElementById('setBakeryLogo').files[0];
+        if(name) {
+            localStorage.setItem('bakery_name', name);
+            document.getElementById('mainName').innerText = name;
+        }
+        if(logo) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                localStorage.setItem('bakery_logo', e.target.result);
+                document.getElementById('mainLogo').src = e.target.result;
+            };
+            reader.readAsDataURL(logo);
+        }
+        closeSettings();
+    }
+
+    // إدارة الجداول
+    function addPaymentRow(name='', amount='', date=new Date().toLocaleDateString('ar-EG')) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" class="p-name" value="${name}" oninput="autoSave()"></td>
+            <td><input type="number" class="p-amount" value="${amount}" oninput="updateTotal()"></td>
+            <td><input type="text" class="p-date" value="${date}" oninput="autoSave()"></td>
+            <td><button onclick="this.parentElement.parentElement.remove(); autoSave();" style="border:none; background:none; color:red; cursor:pointer;">✖</button></td>
+        `;
+        document.getElementById('paymentTable').appendChild(tr);
+    }
+
+    function addDelegateRow(name='', qty='', note='') {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" class="d-name" value="${name}" oninput="autoSave()"></td>
+            <td><input type="number" class="d-qty" value="${qty}" oninput="autoSave()"></td>
+            <td><input type="text" class="d-note" value="${note}" oninput="autoSave()"></td>
+            <td><button onclick="this.parentElement.parentElement.remove(); autoSave();" style="border:none; background:none; color:red; cursor:pointer;">✖</button></td>
+        `;
+        document.getElementById('delegateTable').appendChild(tr);
+    }
+
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.p-amount').forEach(input => total += Number(input.value) || 0);
+        document.getElementById('totalDisplay').innerText = total;
+        autoSave();
+    }
+
+    // حفظ تلقائي
+    function autoSave() {
+        if(document.getElementById('archiveSelect').value !== 'current') return;
+
+        const payments = [];
+        document.querySelectorAll('#paymentTable tr').forEach(tr => {
+            payments.push({
+                n: tr.querySelector('.p-name').value,
+                a: tr.querySelector('.p-amount').value,
+                d: tr.querySelector('.p-date').value
+            });
+        });
+
+        const delegates = [];
+        document.querySelectorAll('#delegateTable tr').forEach(tr => {
+            delegates.push({
+                n: tr.querySelector('.d-name').value,
+                q: tr.querySelector('.d-qty').value,
+                o: tr.querySelector('.d-note').value
+            });
+        });
+
+        localStorage.setItem('bakery_current_payments', JSON.stringify(payments));
+        localStorage.setItem('bakery_current_delegates', JSON.stringify(delegates));
+        localStorage.setItem('bakery_current_notes', document.getElementById('notebook').innerHTML);
+    }
+
+    // الأرشفة
+    function archiveCurrentMonth() {
+        const archiveName = prompt("أدخل اسم هذا الأرشيف (مثال: يناير 2026):", currentMonth);
+        if(!archiveName) return;
+
+        const data = {
+            payments: JSON.parse(localStorage.getItem('bakery_current_payments') || '[]'),
+            delegates: JSON.parse(localStorage.getItem('bakery_current_delegates') || '[]'),
+            notes: localStorage.getItem('bakery_current_notes') || '',
+            total: document.getElementById('totalDisplay').innerText
+        };
+
+        let archives = JSON.parse(localStorage.getItem('bakery_all_archives') || '{}');
+        archives[archiveName] = data;
+        localStorage.setItem('bakery_all_archives', JSON.stringify(archives));
+
+        // تصفير البيانات الحالية
+        localStorage.removeItem('bakery_current_payments');
+        localStorage.removeItem('bakery_current_delegates');
+        localStorage.removeItem('bakery_current_notes');
+        
+        alert("تمت أرشفة البيانات بنجاح!");
+        location.reload();
+    }
+
+    function switchArchive() {
+        const val = document.getElementById('archiveSelect').value;
+        const addPayBtn = document.getElementById('addPayBtn');
+        const addDelBtn = document.getElementById('addDelBtn');
+        const notebook = document.getElementById('notebook');
+
+        if(val === 'current') {
+            location.reload();
+            return;
+        }
+
+        const archives = JSON.parse(localStorage.getItem('bakery_all_archives') || '{}');
+        const data = archives[val];
+
+        // عرض بيانات الأرشيف (للقراءة فقط)
+        document.getElementById('paymentTable').innerHTML = '';
+        data.payments.forEach(p => {
+            document.getElementById('paymentTable').innerHTML += `<tr><td>${p.n}</td><td>${p.a}</td><td>${p.d}</td><td>-</td></tr>`;
+        });
+
+        document.getElementById('delegateTable').innerHTML = '';
+        data.delegates.forEach(d => {
+            document.getElementById('delegateTable').innerHTML += `<tr><td>${d.n}</td><td>${d.q}</td><td>${d.o}</td><td>-</td></tr>`;
+        });
+
+        notebook.innerHTML = data.notes;
+        notebook.contentEditable = "false";
+        document.getElementById('totalDisplay').innerText = data.total;
+        
+        addPayBtn.style.display = 'none';
+        addDelBtn.style.display = 'none';
+        document.getElementById('paymentTitle').innerText = "📦 أرشيف: " + val;
+    }
+
+    // الآلة الحاسبة
+    let expression = "";
+    function cInp(v) { expression += v; document.getElementById('calcRes').innerText = expression; }
+    function cClear() { expression = ""; document.getElementById('calcRes').innerText = "0"; }
+    function cBack() { expression = expression.slice(0,-1); document.getElementById('calcRes').innerText = expression || "0"; }
+    function cEqual() {
+        try { expression = eval(expression).toString(); document.getElementById('calcRes').innerText = expression; }
+        catch { alert("خطأ في العملية"); cClear(); }
+    }
+
+    // تحميل البيانات عند البدء
+    window.onload = () => {
+        // تحميل الهوية
+        if(localStorage.getItem('bakery_name')) document.getElementById('mainName').innerText = localStorage.getItem('bakery_name');
+        if(localStorage.getItem('bakery_logo')) document.getElementById('mainLogo').src = localStorage.getItem('bakery_logo');
+
+        // تحميل قائمة الأرشيف
+        const archives = JSON.parse(localStorage.getItem('bakery_all_archives') || '{}');
+        const select = document.getElementById('archiveSelect');
+        for(let key in archives) {
+            const opt = document.createElement('option');
+            opt.value = key; opt.innerText = key;
+            select.appendChild(opt);
+        }
+
+        // تحميل البيانات الحالية
+        const payments = JSON.parse(localStorage.getItem('bakery_current_payments') || '[]');
+        payments.forEach(p => addPaymentRow(p.n, p.a, p.d));
+        if(payments.length === 0) addPaymentRow();
+
+        const delegates = JSON.parse(localStorage.getItem('bakery_current_delegates') || '[]');
+        delegates.forEach(d => addDelegateRow(d.n, d.q, d.o));
+        if(delegates.length === 0) addDelegateRow();
+
+        document.getElementById('notebook').innerHTML = localStorage.getItem('bakery_current_notes') || '';
+        document.getElementById('paymentTitle').innerText = "💰 كشف تحصيل شهر " + months[new Date().getMonth()];
+        updateTotal();
+    };
+</script>
+
+</body>
+</html>
